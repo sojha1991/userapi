@@ -1,0 +1,21 @@
+Thank you for deploying userapi with OPA using Helm.
+
+To get the userapi Service URL:
+  kubectl get svc {{ include "userapi.fullname" . }} -n {{ .Release.Namespace }}
+
+OPA Service:
+  kubectl get svc {{ include "userapi.opaName" . }} -n {{ .Release.Namespace }}
+
+If you set a bootstrap admin token in values:
+  .Values.userapi.bootstrapAdminToken
+This will be stored in Secret {{ include "userapi.bootstrapSecretName" . }} and injected to the userapi Deployment as BOOTSTRAP_ADMIN_TOKEN.
+
+Example usage:
+  # Create admin user with bootstrap token
+  TOKEN=<your-bootstrap-token>
+  USERAPI=$(kubectl get svc {{ include "userapi.fullname" . }} -o jsonpath='{.spec.clusterIP}')
+  curl -X POST http://$USERAPI:{{ .Values.userapi.port }}/users \
+    -H "Authorization: Bearer $TOKEN" \
+    -H "Content-Type: application/json" \
+    -d '{"name":"Admin","email":"admin@example.com","role":"admin"}'
+

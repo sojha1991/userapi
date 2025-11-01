@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: userapi  
+  labels:
+    app.kubernetes.io/name: userapi
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: userapi
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: userapi
+    spec:
+      containers:
+        - name: userapi
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: OPA_URL
+              value: "http://opa:{{ .Values.opa.port }}"
+          ports:
+            - name: http
+              containerPort: {{ .Values.userapi.port }}
+          resources: {{ toYaml .Values.userapi.resources | nindent 12 }}
+

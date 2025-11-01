@@ -1,0 +1,7 @@
+apiVersion: v2
+name: userapi
+description: Deploy the User API and OPA policy agent
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+

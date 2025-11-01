@@ -1,0 +1,57 @@
+image:
+  repository: userapi
+  tag: latest
+  pullPolicy: IfNotPresent
+
+opa:
+  image: openpolicyagent/opa:latest
+  port: 8181
+
+userapi:
+  port: 5000
+  bootstrapAdminToken: ""
+  resources: {}
+
+service:
+  type: ClusterIP
+
+policy:
+  # Inline policy content. If empty, a minimal default will be used.
+  # This policy is loaded from values.yaml into the ConfigMap
+  rego: |
+    package userapi.policy
+
+    default allow := false
+
+    allow if {
+        input.action == "read"
+        input.method == "GET"
+        input.path == "/users"
+        input.role == "reader"
+    }
+
+    allow if {
+        input.action == "read"
+        input.method == "GET"
+        input.path == "/users"
+        input.role == "admin"
+    }
+
+    allow if {
+        input.action == "create"
+        input.method == "POST"
+        input.path == "/users"
+        input.role == "admin"
+    }
+
+    allow if {
+        input.action == "health_check"
+        input.method == "GET"
+        input.path == "/health"
+        input.role == "reader"
+    }
+
+    allow if {
+        input.role == "admin"
+    }
+
